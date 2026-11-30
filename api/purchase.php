@@ -7,7 +7,6 @@
     $all_qty = $_POST['Sale_Quantity'];
 
     $size = sizeof($all_item_no);
-    $cost = 0;
     date_default_timezone_set('America/Los_Angeles');
     $date = date('Y-m-d', time());
 
@@ -26,9 +25,13 @@
 
     $most_recent_entry = "SELECT TransactionID FROM Sale ORDER BY TransactionID DESC LIMIT 1";
 
-    $get_item_cost = "SELECT Price
+    $get_item_cost = "SELECT Price, On_Sale
                       FROM Clothing_Item
-                      WHERE Item_No=?";
+                      NATURAL JOIN C_Line_Contains
+                      NATURAL JOIN Clothing_Line
+                      WHERE Item_No=?
+                      ORDER BY On_Sale DESC
+                      LIMIT 1";
 
     $insert_sale = "INSERT INTO Sale (CustomerID, Date, Cost)
                     VALUES (?, ?, ?)";
@@ -57,16 +60,16 @@
     }
 
     /***** CALCULATE TOTAL COST OF SALE *****/
-    $total_cost = 0;
+    $total_cost = 0.0;
 
     for ($i = 0; $i < $size; $i++) {
         if ($stmt = $conn->prepare($get_item_cost)) {
             if ($stmt->bind_param("i", $all_item_no[$i])) {
                 $stmt->execute();
                 $stmt->store_result();
-                $stmt->bind_result($item_price);
+                $stmt->bind_result($item_price, $sale_amt);
                 $stmt->fetch();
-                $total_cost += ($item_price * floatval($all_qty[$i]));
+                $total_cost += round(($item_price * floatval(1 - $sale_amt) * floatval($all_qty[$i])), 2);
             } else {
                 $conn->close();
                 exit_with_error("Issue processing order.");
@@ -76,7 +79,7 @@
     }
         
         if ($stmt = $conn->prepare($insert_sale)) {
-            if ($stmt->bind_param("isi", $customer, $date, $total_cost)) {
+            if ($stmt->bind_param("isd", $customer, $date, $total_cost)) {
                 $stmt->execute();
             } else {
                 $conn->close();

@@ -42,9 +42,13 @@
 
     $check_item_exists = "SELECT * FROM Clothing_Item WHERE Item_No=? LIMIT 1";
 
-    $get_item_cost = "SELECT Price
+    $get_item_cost = "SELECT Price, On_Sale
                       FROM Clothing_Item
-                      WHERE Item_No=?";
+                      NATURAL JOIN C_Line_Contains
+                      NATURAL JOIN Clothing_Line
+                      WHERE Item_No=?
+                      ORDER BY On_Sale DESC
+                      LIMIT 1";
 
     $insert_sale = "INSERT INTO Sale
                     VALUES (?, ?, ?, ?)"; //transactionid, customerid, cost
@@ -79,9 +83,9 @@
                 if ($stmt->bind_param("i", $all_item_no[$i])) {
                     $stmt->execute();
                     $stmt->store_result();
-                    $stmt->bind_result($item_price);
+                    $stmt->bind_result($item_price, $sale_amt);
                     $stmt->fetch();
-                    $total_cost += ($item_price * floatval($all_qty[$i]));
+                    $total_cost += round(($item_price * floatval(1 - $sale_amt) * floatval($all_qty[$i])), 2);
                 } else {
                     $message = "Issue processing order.";
                 }
@@ -90,7 +94,7 @@
         }
         
         if ($stmt = $conn->prepare($insert_sale)) {
-            if ($stmt->bind_param("iisi", $transaction, $customer, $date, $total_cost)) {
+            if ($stmt->bind_param("iisd", $transaction, $customer, $date, $total_cost)) {
                 $stmt->execute();
             } else {
                 $message = "Issue processing order.";
