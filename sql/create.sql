@@ -5,8 +5,8 @@ USE comet_apparel;
 CREATE TABLE Clothing_Line(
     CL_Name VARCHAR(30) PRIMARY KEY,
     Type VARCHAR(20),
-    First_Available DATETIME NOT NULL,
-    Last_Available DATETIME,
+    First_Available DATE NOT NULL,
+    Last_Available DATE,
     On_Sale FLOAT NOT NULL,
     Price_Tier VARCHAR(10),
     Description VARCHAR(150)
