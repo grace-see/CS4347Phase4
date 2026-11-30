@@ -26,14 +26,14 @@ CREATE TABLE Customer (
     Phone_No CHAR(10),
     F_Name VARCHAR(20) NOT NULL,
     L_Name VARCHAR(20) NOT NULL,
-    DOB DATETIME,
+    DOB DATE,
     Email VARCHAR(64)
 );
 
 CREATE TABLE Sale (
     TransactionID INT AUTO_INCREMENT PRIMARY KEY,
     CustomerID INT,
-    Date DATETIME NOT NULL,
+    Date DATE NOT NULL,
     Cost FLOAT NOT NULL DEFAULT 0,
     CONSTRAINT CustomerFK FOREIGN KEY (CustomerID) REFERENCES Customer (CustomerID)
         ON DELETE SET NULL
