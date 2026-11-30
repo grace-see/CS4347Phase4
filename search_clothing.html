@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Clothing Items</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Manage Clothing Items</h1>
+    <a href="index.html">Home</a>
+  </header>
+
+  <main>
+    <form
+      action="a3.php"
+      method="get"
+      onsubmit="this.action = document.getElementById('searchVersion').value;"
+    >
+      <h2>Search Clothing Items</h2>
+      <p>Fill in one or more fields to search.</p>
+
+      <h3>Single-value fields</h3>
+
+      <label for="search_no">Item No.</label>
+      <input type="text" id="search_no" name="Item_No">
+
+      <label for="search_price">Price ($)</label>
+      <input type="number" id="search_price" name="Price" min="0" step="0.01">
+
+      <label for="search_stock">Current Stock</label>
+      <input type="number" id="search_stock" name="Current_Stock" min="0" step="1">
+
+      <h3>Multiple-value fields</h3>
+      <p>For clothing lines and materials, separate multiple values with commas.</p>
+
+      <label for="search_line">Clothing Line</label>
+      <input type="text" id="search_line" name="CL_Name">
+
+      <label for="search_material">Material</label>
+      <input type="text" id="search_material" name="Material">
+
+      <label id="search_gender_label">Gender</label>
+      <div role="group" aria-labelledby="search_gender_label">
+        <label style="display:inline"><input type="checkbox" name="Gender[]" value="M"> Male</label>
+        <label style="display:inline"><input type="checkbox" name="Gender[]" value="F"> Female</label>
+        <label style="display:inline"><input type="checkbox" name="Gender[]" value="U"> Unisex</label>
+      </div>
+
+      <label id="search_size_label">Size</label>
+      <div role="group" aria-labelledby="search_size_label">
+        <label style="display:inline"><input type="checkbox" name="Size[]" value="XS"> XS</label>
+        <label style="display:inline"><input type="checkbox" name="Size[]" value="S"> S</label>
+        <label style="display:inline"><input type="checkbox" name="Size[]" value="M"> M</label>
+        <label style="display:inline"><input type="checkbox" name="Size[]" value="L"> L</label>
+        <label style="display:inline"><input type="checkbox" name="Size[]" value="XL"> XL</label>
+        <label style="display:inline"><input type="checkbox" name="Size[]" value="XXL"> XXL</label>
+      </div>
+
+      <label for="searchVersion">Search Version</label>
+      <select id="searchVersion">
+        <option value="a3.php">Part A — Unprepared statement</option>
+        <option value="b1.php">Part B — Prepared statement</option>
+      </select>
+
+      <button type="submit">Search</button>
+      <button type="reset">Clear</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -23,29 +23,56 @@
 <fieldset>
 <legend>Items</legend>
 <table>
-<tr><th>Item No.</th><th>Quantity</th></tr>
+<tr><th>Item</th><th>Quantity</th></tr>
 <tr>
-<td><input type="number" name="Item_No[]" min="1" required></td>
+<td><select name="Item_No[]" class="item-select" required><option value="">-- choose an item --</option></select></td>
 <td><input type="number" name="Sale_Quantity[]" min="1" value="1" required></td>
 </tr>
 <tr>
-<td><input type="number" name="Item_No[]" min="1"></td>
-<td><input type="number" name="Sale_Quantity[]" min="1"></td>
+<td><select name="Item_No[]" class="item-select"><option value="">-- choose an item --</option></select></td>
+<td><input type="number" name="Sale_Quantity[]" min="1" value="1" required></td>
 </tr>
 <tr>
-<td><input type="number" name="Item_No[]" min="1"></td>
-<td><input type="number" name="Sale_Quantity[]" min="1"></td>
+<td><select name="Item_No[]" class="item-select"><option value="">-- choose an item --</option></select></td>
+<td><input type="number" name="Sale_Quantity[]" min="1" value="1" required></td>
 </tr>
 </table>
-<p class="note">On submit, a Sale row is created with today's date, the total Cost is calculated (applying Clothing_Line.On_Sale discounts), and Current_Stock is reduced.</p>
+<button type="button" id="addItem">+ Add another item</button>
 </fieldset>
 <button type="submit">Place Order</button>
 <button type="reset">Clear</button>
 </form>
 <script type="text/javascript">
+    var genders = {M: 'Men', F: 'Women', U: 'Unisex'};
+    function loadItems() {
+        $.getJSON('./api/inventory_report.php', {status: 'in', CL_Name: '', Gender: '', sort: 'price_asc'}, function(res) {
+            $('.item-select').each(function() {
+                var select = $(this);
+                select.find('option:not(:first)').remove();
+                (res.data || []).forEach(function(item) {
+                    var label = item.Item_No + ' - ' + (item.CL_Name || 'No line') + ', ' + (genders[item.Gender] || item.Gender) + ', '
+                        + item.Size + ', ' + item.Material + ' - $' + Number(item.Price).toFixed(2) + ' (' + item.Current_Stock + ' in stock)';
+                    select.append($('<option>').val(item.Item_No).text(label).attr('data-stock', item.Current_Stock));
+                });
+            });
+        });
+    }
     $('document').ready(function() {
+        loadItems();
+        $(document).on('change', '.item-select', function() {
+            $(this).closest('tr').find('input').attr('max', $(this).find(':selected').attr('data-stock') || null);
+        });
+        $('#addItem').click(function() {
+            var last = $('.item-select').last().closest('tr');
+            var row = last.clone();
+            row.find('select').prop('required', false).val('');
+            row.find('input').val(1).removeAttr('max');
+            last.after(row);
+        });
         $('#purchaseForm').submit(function(e) {
             e.preventDefault();
+            var form = this;
+            $(form).find('[id^="success-message"], [id^="error-message"]').addClass("hidden");
             var FormData = $('#purchaseForm').serialize();
             $.ajax({
                 type: 'post',
@@ -56,11 +83,12 @@
                 success: function(res) {
                     $('#success-message').removeClass("hidden");
                     $('#success-message').html("Purchase processed successfully.");
-                    $(this)[0].reset(); // clear data from form after successful submit
+                    form.reset();
+                    loadItems();
                 },
                 error: function(res) {
                     $('#error-message').removeClass("hidden");
-                    $('#error-message').html(res.responseJSON.message);
+                    $('#error-message').text(res.responseJSON ? res.responseJSON.message : "Something went wrong. Please try again.");
                 }
             })
         })

@@ -54,13 +54,12 @@
                 dataType: 'json',
                 encode: true,
                 success: function(res) {
-                    console.log(res);
+                    $('#results').empty();
                     if (res.message == "ok"){
-                        const dataMap = new Map(Object.entries(res.data));
-                        dataMap.forEach(function(value, key) {
+                        res.data.forEach(function(value) {
                             table_row = document.createElement("tr");
                             item_no = document.createElement("td");
-                            item_no.textContent = key;
+                            item_no.textContent = value.Item_No;
                             table_row.append(item_no);
                             cl = document.createElement("td");
                             cl.textContent = value.CL_Name;
@@ -89,6 +88,9 @@
                     } else{
                         $('#results').html(res.message);
                     }
+                },
+                error: function(res) {
+                    $('#results').empty().append($('<tr>').append($('<td colspan="8">').text(res.responseJSON ? res.responseJSON.message : "Something went wrong. Please try again.")));
                 }
             })
         })
