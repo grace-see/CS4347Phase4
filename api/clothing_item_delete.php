@@ -18,8 +18,12 @@
 
 
     if ($stmt = $conn->prepare($sql)) {
-        if ($stmt->bind_param("si", $cl_name, $item_no)) {
+        if ($stmt->bind_param("i", $item_no)) {
             $stmt->execute();
+            if ($stmt->affected_rows === 0) {
+                $conn->close();
+                exit_with_error("No clothing item with item number " . $item_no . " was found.");
+            }
         } else {
             $conn->close();
             exit_with_error("Issue with deleting clothing item.");

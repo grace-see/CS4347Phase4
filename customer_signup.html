@@ -31,6 +31,8 @@
     $('document').ready(function() {
         $('#signupForm').submit(function(e) {
             e.preventDefault();
+            var form = this;
+            $(form).find('[id^="success-message"], [id^="error-message"]').addClass("hidden");
             var FormData = $('#signupForm').serialize();
             $.ajax({
                 type: 'post',
@@ -41,13 +43,13 @@
                 success: function(res) {
                     console.log(res);
                     $('#success-message').removeClass("hidden");
-                    $('#success-message').html("Signup successful.");
-                    $(this)[0].reset(); // clear data from form after successful submit
+                    $('#success-message').html("Signup successful! Your Customer ID is <strong>" + Number(res.CustomerID) + "</strong>. You'll need it to <a href=\"purchase.html\">make a purchase</a>.");
+                    form.reset();
                 },
                 error: function(res) {
                     console.log(res);
                     $('#error-message').removeClass("hidden");
-                    $('#error-message').html(res.responseJSON.message);
+                    $('#error-message').text(res.responseJSON ? res.responseJSON.message : "Something went wrong. Please try again.");
                 }
             })
         })

@@ -30,7 +30,6 @@
 <tr><th>Rank</th><th>Item No.</th><th>Clothing Line</th><th>Size</th><th>Material</th><th>Price</th><th>Units Sold</th><th>Current Stock</th></tr>
 </thead>
 <tbody id="results">
-<!-- Rows will be filled with query results in Phase 4 -->
 </tbody>
 </table>
 <p class="note">Query: SUM(Sales_Line.Sale_Quantity) grouped by Item_No, joined with Clothing_Item and C_Line_Contains, filtered by Sale.Date, ordered by units sold.</p>
@@ -46,16 +45,15 @@
                 dataType: 'json',
                 encode: true,
                 success: function(res) {
-                    console.log(res);
+                    $('#results').empty();
                     if (res.message == "ok"){
-                        const dataMap = new Map(Object.entries(res.data));
-                        dataMap.forEach(function(value, key) {
+                        res.data.forEach(function(value) {
                             table_row = document.createElement("tr");
                             rank = document.createElement("td");
                             rank.textContent = value.Rank;
                             table_row.append(rank);
                             item_no = document.createElement("td");
-                            item_no.textContent = key;
+                            item_no.textContent = value.Item_No;
                             table_row.append(item_no);
                             cl = document.createElement("td");
                             cl.textContent = value.CL_Name;
@@ -81,6 +79,9 @@
                     } else{
                         $('#results').html(res.message);
                     }
+                },
+                error: function(res) {
+                    $('#results').empty().append($('<tr>').append($('<td colspan="8">').text(res.responseJSON ? res.responseJSON.message : "Something went wrong. Please try again.")));
                 }
             })
         })

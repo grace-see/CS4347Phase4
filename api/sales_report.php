@@ -1,4 +1,5 @@
 <?php
+    require_once 'exit_with_error_func.php';
 
     $order = $_GET['order'];
     $from = $_GET['from'];
@@ -19,14 +20,14 @@
 
     if ($order == "desc") {
         $sql = "SELECT Item_No, SUM(Sales_Line.Sale_Quantity) AS Units_Sold
-                FROM Clothing_Line NATURAL JOIN Sales_Line NATURAL JOIN Sale
+                FROM Sales_Line NATURAL JOIN Sale
                 WHERE Date BETWEEN ? AND ?
                 GROUP BY Item_No
                 ORDER BY Units_Sold DESC
                 LIMIT ?";
     } else if ($order == "asc") {
         $sql = "SELECT Item_No, SUM(Sales_Line.Sale_Quantity) AS Units_Sold
-                FROM Clothing_Line NATURAL JOIN Sales_Line NATURAL JOIN Sale
+                FROM Sales_Line NATURAL JOIN Sale
                 WHERE Date BETWEEN ? AND ?
                 GROUP BY Item_No
                 ORDER BY Units_Sold ASC
@@ -56,6 +57,7 @@
                         } else {
                             $data[$item_no] = array(
                                 "Rank" => ++$rank,
+                                "Item_No" => $item_no,
                                 "CL_Name" => $row['CL_Name'],
                                 "Size" => $row['Size'],
                                 "Material" => $row['Material'],
@@ -78,6 +80,6 @@
     $conn->close();
 
     header('Content-Type: application/json; charset=utf-8');
-    $res = array("message" => $message, "data" => $data);
+    $res = array("message" => $message, "data" => array_values($data));
     echo json_encode($res);
 ?>

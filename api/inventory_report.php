@@ -1,4 +1,5 @@
 <?php
+    require_once 'exit_with_error_func.php';
     $status = $_GET['status'];
     $cl_name = $_GET['CL_Name'];
     $gender = $_GET['Gender'];
@@ -14,17 +15,18 @@
             . mysqli_connect_error());
     }
 
-    if ($sort = "stock_asc") {
+    $sortBy = "Current_Stock ASC";
+    if ($sort == "stock_asc") {
         $sortBy = "Current_Stock ASC";
     }
-    else if ($sort = "stock_desc") {
+    else if ($sort == "stock_desc") {
         $sortBy = "Current_Stock DESC";
     }
-    else if ($sort = "price_asc") {
-        $sortBy = "Current_Stock ASC";
+    else if ($sort == "price_asc") {
+        $sortBy = "Price ASC";
     }
-    else if ($sort = "price_desc") {
-        $sortBy = "Current_Stock DESC";
+    else if ($sort == "price_desc") {
+        $sortBy = "Price DESC";
     }
 
     $name_empty = 0;
@@ -39,36 +41,39 @@
 
     if ($status == "all") {
         $sql = "SELECT Item_No, Size, Material, Gender, Current_Stock, Price, CL_Name, Last_Available
-                FROM (Clothing_Line NATURAL JOIN C_Line_Contains AS t1) NATURAL JOIN Clothing_Item
-                WHERE (gender = '".$gender."' OR ($gender_empty)) AND (Cl_Name LIKE '".$cl_name."' OR ($name_empty))
+                FROM Clothing_Item LEFT JOIN C_Line_Contains USING (Item_No) LEFT JOIN Clothing_Line USING (CL_Name)
+                WHERE (Gender = ? OR ?) AND (CL_Name LIKE ? OR ?)
                 ORDER BY ".$sortBy."";
     }
     else if ($status == "in") {
         $sql = "SELECT Item_No, Size, Material, Gender, Current_Stock, Price, CL_Name, Last_Available
-                FROM (Clothing_Line NATURAL JOIN C_Line_Contains AS t1) NATURAL JOIN Clothing_Item
-                WHERE (gender = '".$gender."' OR ($gender_empty)) AND (Cl_Name LIKE '".$cl_name."' OR ($name_empty)) AND (Current_Stock > 0)
+                FROM Clothing_Item LEFT JOIN C_Line_Contains USING (Item_No) LEFT JOIN Clothing_Line USING (CL_Name)
+                WHERE (Gender = ? OR ?) AND (CL_Name LIKE ? OR ?) AND (Current_Stock > 0)
                 ORDER BY ".$sortBy."";
     }
     else if ($status == "out") {
         $sql = "SELECT Item_No, Size, Material, Gender, Current_Stock, Price, CL_Name, Last_Available
-                FROM (Clothing_Line NATURAL JOIN C_Line_Contains AS t1) NATURAL JOIN Clothing_Item
-                WHERE (gender = '".$gender."' OR ($gender_empty)) AND (Cl_Name LIKE '".$cl_name."' OR ($name_empty)) AND (Current_Stock = 0)
+                FROM Clothing_Item LEFT JOIN C_Line_Contains USING (Item_No) LEFT JOIN Clothing_Line USING (CL_Name)
+                WHERE (Gender = ? OR ?) AND (CL_Name LIKE ? OR ?) AND (Current_Stock = 0)
                 ORDER BY ".$sortBy."";
     }
     else if ($status == "discontinued") {
         $sql = "SELECT Item_No, Size, Material, Gender, Current_Stock, Price, CL_Name, Last_Available
-                FROM (Clothing_Line NATURAL JOIN C_Line_Contains AS t1) NATURAL JOIN Clothing_Item
-                WHERE (gender = '".$gender."' OR ($gender_empty)) AND (Cl_Name LIKE '".$cl_name."' OR ($name_empty)) AND (Last_Available IS NOT NULL)
+                FROM Clothing_Item LEFT JOIN C_Line_Contains USING (Item_No) LEFT JOIN Clothing_Line USING (CL_Name)
+                WHERE (Gender = ? OR ?) AND (CL_Name LIKE ? OR ?) AND (Last_Available < CURDATE())
                 ORDER BY ".$sortBy. "";
     }
 
 
-    $result = $conn->query($sql);
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("sisi", $gender, $gender_empty, $cl_name, $name_empty);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
     if ($result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) {
             $current_status = "In Stock"; 
-            if (!is_null($row['Last_Available'])) {
+            if (!is_null($row['Last_Available']) && $row['Last_Available'] < date('Y-m-d')) {
                 $current_status = "Discontinued";
             } else if ($row['Current_Stock'] == 0) {
                 $current_status = "Out of Stock";
@@ -77,6 +82,7 @@
                 $data[$row['Item_No']]['CL_Name'] = $data[$row['Item_No']]['CL_Name'] . ", " . $row['CL_Name'];
             } else {
                 $data[$row['Item_No']] = array(
+                    "Item_No" => $row['Item_No'],
                     "CL_Name" => $row['CL_Name'],
                     "Gender" => $row['Gender'],
                     "Size" => $row['Size'],
@@ -93,9 +99,10 @@
         $message = "No results found.";
     }
 
+    $stmt->close();
     $conn->close();
 
     header('Content-Type: application/json; charset=utf-8');
-    $res = array("message" => $message, "data" => $data);
+    $res = array("message" => $message, "data" => array_values($data));
     echo json_encode($res);
 ?>

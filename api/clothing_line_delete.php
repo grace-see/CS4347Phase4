@@ -19,8 +19,12 @@
     if ($stmt = $conn->prepare($sql)) {
         if ($stmt->bind_param("s", $cl_name)) {
             $stmt->execute();
+            if ($stmt->affected_rows === 0) {
+                $conn->close();
+                exit_with_error("No clothing line named \"" . $cl_name . "\" was found.");
+            }
         } else {
-            conn->close();
+            $conn->close();
             exit_with_error("Issue with deleting clothing line.");
         }
         $stmt->close();

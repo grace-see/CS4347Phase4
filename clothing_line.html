@@ -47,6 +47,8 @@
     $('document').ready(function() {
         $('#addCLForm').submit(function(e) {
             e.preventDefault();
+            var form = this;
+            $(form).find('[id^="success-message"], [id^="error-message"]').addClass("hidden");
             var FormData = $('#addCLForm').serialize();
             $.ajax({
                 type: 'post',
@@ -57,16 +59,18 @@
                 success: function(res) {
                     $('#success-message-add').removeClass("hidden");
                     $('#success-message-add').html("Clothing line successfully added.");
-                    $(this)[0].reset(); // clear data from form after successful submit
+                    form.reset();
                 },
                 error: function(res) {
                     $('#error-message-add').removeClass("hidden");
-                    $('#error-message-add').html(res.responseJSON.message);
+                    $('#error-message-add').text(res.responseJSON ? res.responseJSON.message : "Something went wrong. Please try again.");
                 }
             })
         })
         $('#deleteCLForm').submit(function(e) {
             e.preventDefault();
+            var form = this;
+            $(form).find('[id^="success-message"], [id^="error-message"]').addClass("hidden");
             var FormData = $('#deleteCLForm').serialize();
             $.ajax({
                 type: 'post',
@@ -77,11 +81,11 @@
                 success: function(res) {
                     $('#success-message-delete').removeClass("hidden");
                     $('#success-message-delete').html("Clothing line successfully deleted.");
-                    $(this)[0].reset(); // clear data from form after successful submit
+                    form.reset();
                 },
                 error: function(res) {
                     $('#error-message-delete').removeClass("hidden");
-                    $('#error-message-delete').html(res.responseJSON.message);
+                    $('#error-message-delete').text(res.responseJSON ? res.responseJSON.message : "Something went wrong. Please try again.");
                 }
             })
         })

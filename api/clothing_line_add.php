@@ -5,8 +5,8 @@
     $cl_name = $_POST['CL_Name'];
     $type = $_POST['Type'];
     $first_available = $_POST['First_Available'];
-    $last_available = $_POST['Last_Available'];
-    $sale = $_POST['On_Sale'];
+    $last_available = ($_POST['Last_Available'] === '') ? null : $_POST['Last_Available'];
+    $sale = $_POST['On_Sale'] / 100;
     $price_tier = $_POST['Price_Tier'];
     $description = $_POST['Description'];
 
@@ -18,6 +18,9 @@
         die("Connection failed: "
             . mysqli_connect_error());
     }
+
+    $check_cl = "SELECT * FROM Clothing_Line WHERE CL_Name = ? LIMIT 1";
+
 
     if ($stmt = $conn->prepare($check_cl)) {
         if ($stmt->bind_param("s", $cl_name)) {
@@ -35,7 +38,7 @@
         $stmt->close();
     }
 
-    $sql = "INSERT INTO Clothing_Lien
+    $sql = "INSERT INTO Clothing_Line
             VALUES (?, ?, ?, ?, ?, ?, ?)";
 
     if ($stmt = $conn->prepare($sql)) {
